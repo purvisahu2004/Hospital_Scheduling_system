@@ -260,17 +260,20 @@ Use this page to explore and test the available API endpoints.
 - For deployment or access from another device, configure a publicly accessible HTTPS backend URL and update the frontend API URL and backend CORS settings.
 - Configure production secrets and database credentials securely before deployment.
 
-## 12. Future Improvements
+## 12. Postgres Reasoning 
+  Why I used Postgres over another database?
+  PostgreSQL was selected because it provides relational data integrity, foreign key constraints, transactions, row-level locking, and partial unique indexes.      These features are important for maintaining consistent appointment records and preventing double bookings when multiple patients attempt to reserve the same     slot.
+
+## 13. Future Improvements
 
 - WebSocket-based real-time appointment updates.
 - Email and appointment reminders.
 - Doctor and patient profile enhancements.
-- Cloud deployment.
 - Improved automated test coverage.
 
----
-
+## Tools/Technologies used 
 **Project:** CarePoint – Hospital Scheduling System  
 **Backend:** FastAPI and PostgreSQL  
 **Frontend:** React Native and Expo  
 **Purpose:** Simplifying hospital appointment scheduling and consultation management.
+
