@@ -130,11 +130,15 @@ def seed_database():
                     consultation_duration=detail["duration"]
                 )
                 db.add(doctor)
-                db.flush()
+            else:
+                doctor.specialty = detail["specialty"]
+                doctor.consultation_duration = detail["duration"]
 
+            db.flush()
             doctors.append(doctor)
 
         db.commit()
+
 
         # ---------------------------------
         # 3. Add working hours and breaks
