@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "CarePoint Hospital Scheduling System",
+    "slug": "hospital-scheduling-system",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "name": "CarePoint Hospital Scheduling System",
+      "shortName": "CarePoint",
+      "description": "Book and manage hospital appointments with CarePoint.",
+      "lang": "en",
+      "themeColor": "#1E5DA6",
+      "backgroundColor": "#F5F8FC",
+      "favicon": "./public/favicon.png"
+    }
+  }
+}

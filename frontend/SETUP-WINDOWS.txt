@@ -1,0 +1,7 @@
+Extract this ZIP so its contents are inside:
+C:\Users\yashs\Hospital Scheduling System\frontend
+
+Then open PowerShell in frontend and run:
+npm install
+npx expo start --clear
+Press w to open web. Keep FastAPI running at http://127.0.0.1:8000.
