@@ -97,6 +97,19 @@ def book_appointment(
             detail="Cannot book an appointment for a past date."
         )
 
+    # Lock patient row to prevent simultaneous bookings
+# by the same patient for different doctors.
+
+    patient = db.query(User).filter(
+        User.id == current_user.id
+    ).with_for_update().first()
+
+    if not patient:
+        raise HTTPException(
+        status_code=404,
+        detail="Patient not found."
+    )
+
     # Lock doctor row to prevent simultaneous bookings
     doctor = db.query(Doctor).filter(
         Doctor.id == request.doctor_id
@@ -184,6 +197,23 @@ def book_appointment(
                 status_code=400,
                 detail="Selected time overlaps doctor's break."
             )
+
+
+        # Check overlapping appointments for the same patient
+
+    patient_conflict = db.query(Appointment).filter(
+        Appointment.patient_id == current_user.id,
+        Appointment.appointment_date == request.appointment_date,
+        Appointment.status != AppointmentStatus.CANCELLED,
+        Appointment.start_time < requested_end.time(),
+        Appointment.end_time > request.start_time
+    ).first()
+
+    if patient_conflict:
+        raise HTTPException(
+        status_code=409,
+        detail="You already have an appointment during this time."
+    )
 
     # Check overlapping appointments
     conflict = db.query(Appointment).filter(
