@@ -277,3 +277,8 @@ Use this page to explore and test the available API endpoints.
 **Frontend:** React Native and Expo  
 **Purpose:** Simplifying hospital appointment scheduling and consultation management.
 
+## ADDED 
+-websocket -based real-time appointment updates
+## Deployed
+deployed frontend on vercel  - https://hospitalschedulingsystem-frontend.vercel.app/
+deployed backend on Render - https://hospital-scheduling-system.onrender.com/
