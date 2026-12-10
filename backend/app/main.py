@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.database.connection import Base, engine
-
+from app.routers.availability_ws import router as availability_ws_router
 # Import models so SQLAlchemy registers all tables
 from app.models.user import User
 from app.models.doctor import Doctor, DoctorAvailability, DoctorBreak

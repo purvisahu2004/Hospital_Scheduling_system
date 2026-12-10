@@ -21,7 +21,7 @@ from app.dependencies.auth import (
     get_current_user,
     require_role
 )
-
+from app.core.crypto import blind_index
 
 router = APIRouter(
     prefix="/api/auth",
@@ -40,10 +40,11 @@ def register_user(
     db: Session = Depends(get_db)
 ):
 
-    email = str(user_data.email).lower()
+    email = str(user_data.email).strip().lower()
+    email_hash = blind_index(email)
 
     existing_user = db.scalar(
-        select(User).where(User.email == email)
+        select(User).where(User.email_hash == email_hash)
     )
 
     if existing_user:
@@ -55,6 +56,7 @@ def register_user(
     new_user = User(
         name=user_data.name.strip(),
         email=email,
+        email_hash=email_hash,
         hashed_password=hash_password(user_data.password),
         role=user_data.role
     )
@@ -73,7 +75,6 @@ def register_user(
 
     return new_user
 
-
 # 2. Login user
 @router.post(
     "/login",
@@ -84,10 +85,10 @@ def login_user(
     db: Session = Depends(get_db)
 ):
 
-    email = str(login_data.email).lower()
+    email = str(login_data.email).strip().lower()
 
     user = db.scalar(
-        select(User).where(User.email == email)
+        select(User).where(User.email_hash == blind_index(email))
     )
 
     if not user or not verify_password(

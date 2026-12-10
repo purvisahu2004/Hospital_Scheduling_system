@@ -15,7 +15,6 @@ engine = create_engine(
     echo=True
 )
 
-
 # Database session factory
 SessionLocal = sessionmaker(
     bind=engine,

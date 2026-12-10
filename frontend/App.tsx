@@ -12,7 +12,7 @@ import {
   View,
 } from "react-native";
 
-import { api, API_URL, setToken } from "./src/api";
+import { api, API_URL, getToken, setToken } from "./src/api";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -154,6 +154,86 @@ export default function App() {
       loadDash().catch((e) => setError(e.message));
     }
   }, [user?.id, userRole]);
+
+  // LIVE AVAILABILITY: subscribe to updates for the selected doctor's date.
+  // When another patient books/cancels, reload the available slots automatically.
+  useEffect(() => {
+    if (userRole !== "patient" || !doctor?.id || !date) {
+      return;
+    }
+
+    const token = getToken();
+    if (!token) {
+      return;
+    }
+
+    const websocketBaseUrl = API_URL
+      .replace(/^https:/, "wss:")
+      .replace(/^http:/, "ws:");
+
+    const websocketUrl =
+      `${websocketBaseUrl}/ws/doctors/${doctor.id}/availability` +
+      `?appointment_date=${encodeURIComponent(date)}` +
+      `&token=${encodeURIComponent(token)}`;
+
+    let isActive = true;
+    let socket: WebSocket | null = null;
+    let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const connect = () => {
+      if (!isActive) return;
+
+      socket = new WebSocket(websocketUrl);
+
+      socket.onmessage = async (event) => {
+        if (!isActive) return;
+
+        try {
+          const message = JSON.parse(event.data);
+
+          if (
+            message.event === "availability_changed" &&
+            Number(message.doctor_id) === Number(doctor.id) &&
+            message.appointment_date === date
+          ) {
+            const latestAvailability = await api<any>(
+              `/api/appointments/doctors/${doctor.id}/available-slots?appointment_date=${encodeURIComponent(date)}`
+            );
+
+            if (isActive) {
+              setSlots(latestAvailability.available_slots || []);
+            }
+          }
+        } catch (e: any) {
+          if (isActive) {
+            setError(e.message || "Unable to refresh available slots.");
+          }
+        }
+      };
+
+      socket.onclose = () => {
+        if (isActive) {
+          reconnectTimer = setTimeout(connect, 3000);
+        }
+      };
+
+      socket.onerror = () => {
+        socket?.close();
+      };
+    };
+
+    connect();
+
+    return () => {
+      isActive = false;
+
+      if (reconnectTimer) {
+        clearTimeout(reconnectTimer);
+      }
+
+      socket?.close();
+    };
+  }, [doctor?.id, date, user?.id, userRole]);
 
   // Login and registration
  

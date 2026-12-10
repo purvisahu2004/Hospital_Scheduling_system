@@ -68,7 +68,7 @@ class Appointment(Base):
             name="valid_appointment_time"
         ),
     )
-
+    
 
 # Unique only for appointments that are NOT cancelled.
 # Supports both PostgreSQL and SQLite.

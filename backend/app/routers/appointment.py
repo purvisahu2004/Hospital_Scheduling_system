@@ -11,7 +11,7 @@ from app.database.connection import get_db
 from app.models.user import User, UserRole
 from app.models.doctor import Doctor, DoctorAvailability, DoctorBreak
 from app.models.appointment import Appointment, AppointmentStatus
-
+from app.service.websocket_manager import availability_manager
 from app.dependencies.auth import require_role
 
 from app.schemas.appointment import (
@@ -83,7 +83,7 @@ def get_available_slots(
     response_model=AppointmentResponse,
     status_code=201
 )
-def book_appointment(
+async def book_appointment(
     request: BookAppointmentRequest,
     db: Session = Depends(get_db),
     current_user=Depends(require_role(UserRole.PATIENT))
@@ -245,6 +245,12 @@ def book_appointment(
         db.commit()
         db.refresh(appointment)
 
+        # Notify all patients viewing this doctor's calendar
+        await availability_manager.broadcast_availability_changed(
+        doctor.id,
+        request.appointment_date
+)
+
     except IntegrityError:
         db.rollback()
         raise HTTPException(
@@ -303,7 +309,7 @@ def get_my_appointments(
     "/{appointment_id}/cancel",
     response_model=AppointmentResponse
 )
-def cancel_appointment(
+async def cancel_appointment(
     appointment_id: int,
     db: Session = Depends(get_db),
     current_user=Depends(require_role(UserRole.PATIENT))
@@ -357,6 +363,12 @@ def cancel_appointment(
 
     db.commit()
     db.refresh(appointment)
+
+    # The cancelled slot may now be available again
+    await availability_manager.broadcast_availability_changed(
+    appointment.doctor_id,
+    appointment.appointment_date
+)
 
     return appointment
 
